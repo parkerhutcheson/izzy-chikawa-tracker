@@ -1,0 +1,19 @@
+# Optional Render Blueprint. You can also just create a "Web Service" by hand:
+#   Build command: npm install     Start command: npm start
+services:
+  - type: web
+    name: izzy-chiikawa-jet-radar
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /healthz
+    envVars:
+      - key: TAIL
+        value: JA609A
+      - key: AERODATABOX_KEY
+        sync: false
+      - key: AERODATABOX_PROVIDER
+        value: rapidapi
+      - key: SCHEDULE_REFRESH_MIN
+        value: "240"

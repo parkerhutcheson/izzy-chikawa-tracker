@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Izzy's Chiikawa Jet Radar ✈️</title>
+  <meta name="description" content="A very serious aviation instrument for keeping an eye on ANA's Chiikawa Jet (JA609A).">
+  <meta name="theme-color" content="#ffd6e2">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="sky" aria-hidden="true">
+    <span class="cloud c1"></span><span class="cloud c2"></span><span class="cloud c3"></span>
+    <span class="sparkle s1">✦</span><span class="sparkle s2">✧</span><span class="sparkle s3">✦</span>
+  </div>
+
+  <main class="wrap">
+    <header class="top">
+      <div class="mascot" id="mascot" title="hi Izzy!" aria-hidden="true">
+        <svg viewBox="0 0 120 80" width="96" height="64">
+          <path d="M28 70h64a20 20 0 0 0 2-40 26 26 0 0 0-49-8A20 20 0 0 0 28 70z" fill="#fff" stroke="#f3b6c6" stroke-width="3"/>
+          <circle cx="50" cy="46" r="3.6" fill="#5b4040"/>
+          <circle cx="74" cy="46" r="3.6" fill="#5b4040"/>
+          <path d="M57 53q5 5 10 0" stroke="#5b4040" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+          <ellipse cx="41" cy="54" rx="6" ry="3.6" fill="#ffb3c6"/>
+          <ellipse cx="83" cy="54" rx="6" ry="3.6" fill="#ffb3c6"/>
+        </svg>
+      </div>
+      <h1>Izzy's <span class="pink">Chiikawa Jet</span> Radar</h1>
+      <p class="tag">a very serious aviation instrument 🍀 tracking <b id="tailTag">JA609A</b></p>
+    </header>
+
+    <section class="card hero" id="hero" aria-live="polite">
+      <div class="hero-emoji" id="heroEmoji">🔭</div>
+      <div class="hero-text">
+        <h2 id="heroTitle">Looking for the jet…</h2>
+        <p id="heroSub">Asking the radar people nicely</p>
+      </div>
+      <div class="demo-pill" id="demoPill" hidden>DEMO</div>
+    </section>
+
+    <section class="card route" id="routeCard" hidden>
+      <div class="route-ends">
+        <div class="end">
+          <div class="code" id="fromCode">HND</div>
+          <div class="city" id="fromCity">Tokyo</div>
+        </div>
+        <div class="track-wrap">
+          <div class="track"><div class="fill" id="progFill"></div><div class="plane-dot" id="progPlane">✈️</div></div>
+          <div class="track-meta" id="progMeta">—</div>
+        </div>
+        <div class="end">
+          <div class="code" id="toCode">CTS</div>
+          <div class="city" id="toCity">Sapporo</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card map-card">
+      <div id="map" role="img" aria-label="Map showing where the Chiikawa Jet is"></div>
+      <div class="map-btns">
+        <button id="btnFollow" class="chip on" type="button">📍 follow jet</button>
+        <button id="btnJapan" class="chip" type="button">🗾 all of Japan</button>
+      </div>
+    </section>
+
+    <section class="stats" id="stats">
+      <div class="stat"><span class="lbl">altitude</span><span class="val" id="sAlt">—</span><span class="sub" id="sAltSub"></span></div>
+      <div class="stat"><span class="lbl">speed</span><span class="val" id="sSpd">—</span><span class="sub" id="sSpdSub"></span></div>
+      <div class="stat"><span class="lbl">heading</span><span class="val" id="sHdg">—</span><span class="sub" id="sHdgSub"></span></div>
+      <div class="stat"><span class="lbl">flight</span><span class="val" id="sFlt">—</span><span class="sub" id="sFltSub"></span></div>
+    </section>
+
+    <section class="card" id="schedCard">
+      <h3>today's little adventures 🗓️</h3>
+      <div id="schedBody"><p class="muted">Loading…</p></div>
+    </section>
+
+    <section class="card" id="maybeCard">
+      <h3>places it might pop up 🍀</h3>
+      <p class="muted small">ANA doesn't give the Chiikawa Jet a fixed route — it's picked on the day. These are the Haneda routes ANA says it can fly.</p>
+      <div class="chips" id="maybeChips"></div>
+    </section>
+
+    <footer class="foot">
+      <p id="updated" class="muted small">—</p>
+      <button id="btnRefresh" class="chip" type="button">🔄 check again</button>
+      <p class="muted tiny">
+        Live position from community ADS-B networks (<a href="https://airplanes.live" target="_blank" rel="noopener">airplanes.live</a>,
+        <a href="https://adsb.lol" target="_blank" rel="noopener">adsb.lol</a>, <a href="https://adsb.fi" target="_blank" rel="noopener">adsb.fi</a>),
+        routes from <a href="https://www.adsbdb.com" target="_blank" rel="noopener">adsbdb</a><span id="adbCredit" hidden>, schedule from <a href="https://aerodatabox.com" target="_blank" rel="noopener">AeroDataBox</a></span>.
+        Radar coverage over the ocean can be patchy, so the jet sometimes vanishes for a bit. Just for fun, not for real travel plans!
+        Fan-made — not affiliated with ANA or Chiikawa.
+      </p>
+      <p class="tiny clover-line"><button id="clover" class="clover" type="button" aria-label="secret clover">🍀</button></p>
+    </footer>
+  </main>
+
+  <div class="toast" id="toast" role="status" hidden></div>
+
+  <script src="/vendor/leaflet/leaflet.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
