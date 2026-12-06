@@ -34,10 +34,10 @@
   // ------------------------------------------------------------ map
   const map = L.map('map', { zoomControl: false, attributionControl: true, worldCopyJump: true }).setView([36.2, 137.5], 5);
   L.control.zoom({ position: 'topright' }).addTo(map);
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+  // OpenStreetMap's own tiles: free, no API key. (CARTO's basemaps now return an "API KEY REQUIRED" watermark.)
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
     maxZoom: 18,
-    subdomains: 'abcd',
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
   }).addTo(map);
 
   const layers = {
@@ -157,7 +157,7 @@
       const ap = d.groundAirport || d.lastSeen?.airport;
       emoji = '💤';
       title = ap ? `Taking a little nap at ${ap.name}` : 'Resting on the ground';
-      sub = nextLine || (d.live ? 'Waiting for its next adventure' : `Last spotted ${ago(d.lastSeen?.at)}. Waiting for its next adventure`);
+      sub = nextLine || (d.live || !d.lastSeen?.at ? 'Waiting for its next adventure' : `Last spotted ${ago(d.lastSeen.at)}. Waiting for its next adventure`);
     } else if (d.phase === 'air-maybe' && d.legs?.current) {
       const c = d.legs.current;
       h.classList.add('air');
