@@ -10,15 +10,10 @@
   let firstFit = true;
 
   // ------------------------------------------------------------ time helpers
-  const myTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
-  const inJapan = myTz === 'Asia/Tokyo';
-  const fmt = (iso, tz) => iso ? new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit', timeZone: tz }).format(new Date(iso)) : '—';
-  const fmtDay = (iso, tz) => iso ? new Intl.DateTimeFormat(undefined, { weekday: 'short', hour: 'numeric', minute: '2-digit', timeZone: tz }).format(new Date(iso)) : '—';
-  const both = (iso) => {
-    if (!iso) return '—';
-    if (inJapan) return `${fmt(iso, 'Asia/Tokyo')}`;
-    return `${fmt(iso, 'Asia/Tokyo')} Japan · ${fmtDay(iso, myTz)} your time`;
-  };
+  // Always show Japan time (that's where the jet lives), labelled JST.
+  const both = (iso) => iso
+    ? `${new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Tokyo' }).format(new Date(iso)).replace(/\s/g, '\u00a0')}\u00a0JST` // non-breaking: keeps "12:47 PM JST" on one line
+    : '—';
   const ago = (iso) => {
     if (!iso) return '';
     const s = Math.max(0, (Date.now() - new Date(iso).getTime()) / 1000);
@@ -297,7 +292,7 @@
       maybe(d);
       drawMap(d);
       const warn = d.liveError ? ' · radar is being shy, retrying soon' : '';
-      $('updated').textContent = `Updated ${new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', second: '2-digit' })}${warn} · auto-refreshes every 30s`;
+      $('updated').textContent = `Updated ${new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', second: '2-digit', timeZone: 'Asia/Tokyo' })} JST${warn} · auto-refreshes every 30s`;
     } catch (e) {
       $('heroEmoji').textContent = '😵‍💫';
       $('heroTitle').textContent = 'Oops, couldn’t reach the radar';

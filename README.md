@@ -9,7 +9,7 @@ The page shows:
 - whether it's flying, climbing, landing, or napping at an airport 💤
 - the route (e.g. Haneda → Sapporo), how far along it is, and a rough landing ETA
 - altitude, speed, heading and flight number
-- today's flights and what's **up next** (needs the optional free key below), shown in both Japan time and your own time
+- today's flights and what's **up next** (needs the optional free key below), shown in Japan time
 - a list of the routes ANA says it can fly, plus a secret clover 🍀
 
 ## Run it locally
