@@ -56,7 +56,9 @@ const server = http.createServer(async (req, res) => {
   fs.readFile(file, (err, data) => {
     if (err) return send(res, 404, 'Not found (the jet isn\'t here either)', { 'Content-Type': 'text/plain' });
     const ext = path.extname(file);
-    const cache = ext === '.html' ? 'no-cache' : 'public, max-age=3600';
+    // App code/styles revalidate every load so updates show up right away; images & vendor libs can be cached.
+    const cache = ['.html', '.js', '.css', '.webmanifest'].includes(ext) && !url.pathname.startsWith('/vendor/')
+      ? 'no-cache' : 'public, max-age=86400';
     send(res, 200, data, { 'Content-Type': TYPES[ext] || 'application/octet-stream', 'Cache-Control': cache });
   });
 });

@@ -107,12 +107,25 @@
       L.marker(jetPos, { icon: jetIcon(0, true), zIndexOffset: 1000, opacity: 0.85 })
         .bindPopup(`Last spotted here ${esc(ago(d.lastSeen.at))}`)
         .addTo(layers.jet);
+    } else if (d.groundAirport?.lat != null) {
+      // Radar can't see it (transponder off), but the schedule says it's parked here.
+      const ap = d.groundAirport;
+      jetPos = [ap.lat, ap.lon];
+      L.marker(jetPos, { icon: jetIcon(0, true), zIndexOffset: 1000 })
+        .bindPopup(`<b>Napping at ${esc(ap.name)}</b><br>${d.legs?.previous?.number ? `arrived as ${esc(d.legs.previous.number)}` : 'parked for now'}`)
+        .addTo(layers.jet);
     }
     if (jetPos) focus.push(jetPos);
+
+    // Parked = zoom right in on the airport so you can see where it's resting.
+    const parked = jetPos && !(d.live && !d.live.onGround) && !(d.phase === 'air' || d.phase === 'air-maybe');
 
     if (!follow) return;
     if (d.live && !d.live.onGround && !firstFit) {
       map.panTo(jetPos, { animate: true });
+    } else if (parked) {
+      if (firstFit) map.setView(jetPos, d.live ? 15 : 13);
+      else if (!map.getBounds().contains(jetPos)) map.panTo(jetPos, { animate: true });
     } else if (focus.length > 1) {
       map.fitBounds(focus, { padding: [40, 40], maxZoom: 8 });
     } else if (focus.length === 1) {
@@ -157,7 +170,11 @@
       const ap = d.groundAirport || d.lastSeen?.airport;
       emoji = '💤';
       title = ap ? `Taking a little nap at ${ap.name}` : 'Resting on the ground';
-      sub = nextLine || (d.live || !d.lastSeen?.at ? 'Waiting for its next adventure' : `Last spotted ${ago(d.lastSeen.at)}. Waiting for its next adventure`);
+      const prev = d.legs?.previous;
+      const arrived = prev && prev.to?.iata === ap?.iata
+        ? `Landed as ${prev.number || 'a flight'} from ${place(prev.from)} · ${both(prev.arrEstimated || prev.arrScheduled)}`
+        : null;
+      sub = nextLine || arrived || (d.live || !d.lastSeen?.at ? 'Waiting for its next adventure' : `Last spotted ${ago(d.lastSeen.at)}. Waiting for its next adventure`);
     } else if (d.phase === 'air-maybe' && d.legs?.current) {
       const c = d.legs.current;
       h.classList.add('air');
