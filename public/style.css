@@ -191,7 +191,65 @@ h1 { margin: 2px 0 2px; font-size: clamp(24px, 7vw, 32px); font-weight: 800; let
 .confetti { position: fixed; top: -20px; font-size: 22px; z-index: 999; pointer-events: none; animation: fall linear forwards; }
 @keyframes fall { to { transform: translateY(110vh) rotate(540deg); } }
 
+/* ---------- Kuri buddy (peeks up from the bottom-right corner) ---------- */
+.wrap { padding-bottom: calc(90px + env(safe-area-inset-bottom)); } /* room so he never covers the footer */
+.kuri {
+  --w: 86px;
+  position: fixed; right: max(4px, env(safe-area-inset-right)); bottom: 0; z-index: 900;
+  width: var(--w); pointer-events: none;
+}
+.kuri-btn {
+  display: block; width: 100%; padding: 0; border: 0; background: none; cursor: pointer;
+  pointer-events: auto; -webkit-tap-highlight-color: transparent;
+  transform-origin: 50% 100%;
+  margin-bottom: calc(var(--w) * -0.83 * var(--peek-n, .16));
+  animation: kuri-rise .7s cubic-bezier(.3, 1.5, .5, 1) .4s backwards, kuri-breathe 3.2s ease-in-out 1.2s infinite;
+}
+.kuri-btn img {
+  display: block; width: 100%; height: auto; user-select: none;
+  filter: drop-shadow(0 -2px 0 #fff) drop-shadow(0 4px 10px rgba(91, 64, 64, .15));
+}
+.kuri-btn:focus-visible { outline: 3px solid var(--pink-3); outline-offset: 2px; border-radius: 16px; }
+.kuri.sleepy .kuri-btn { animation: kuri-rise .7s cubic-bezier(.3, 1.5, .5, 1) .4s backwards, kuri-doze 4.5s ease-in-out 1.2s infinite; }
+.kuri.party .kuri-btn { animation: kuri-rise .7s cubic-bezier(.3, 1.5, .5, 1) .4s backwards, kuri-bounce 1.1s ease-in-out 1.2s infinite; }
+.kuri.cheers .kuri-btn { animation: kuri-cheers .6s ease; }
+
+.kuri-bubble {
+  position: absolute; right: calc(var(--w) * .5); bottom: calc(var(--w) * .66);
+  width: max-content; max-width: min(230px, 62vw);
+  background: #fff; color: var(--ink); border: 2.5px solid var(--pink-2); border-radius: 18px 18px 4px 18px;
+  padding: 8px 12px; font-size: 13px; font-weight: 700; line-height: 1.35; text-wrap: pretty;
+  box-shadow: var(--shadow);
+  opacity: 0; transform: translateY(8px) scale(.9); transform-origin: 100% 100%;
+  transition: opacity .25s ease, transform .3s cubic-bezier(.3, 1.5, .5, 1);
+}
+.kuri-bubble.show { opacity: 1; transform: none; }
+
+.kuri-foam {
+  position: absolute; left: 18%; bottom: 58%; width: 9px; height: 9px; border-radius: 50%;
+  background: #fff; border: 2px solid #e9dcc7; opacity: 0;
+}
+.kuri.cheers .kuri-foam { animation: kuri-foam .8s ease-out forwards; }
+.kuri.cheers .f2 { left: 26%; animation-delay: .08s; }
+.kuri.cheers .f3 { left: 11%; animation-delay: .16s; }
+
+@keyframes kuri-rise { from { transform: translateY(105%); } }
+@keyframes kuri-breathe { 50% { transform: translateY(3px) scaleY(.97); } }
+@keyframes kuri-doze { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-4deg) translateY(4px); } }
+@keyframes kuri-bounce { 50% { transform: translateY(-6px); } }
+@keyframes kuri-cheers {
+  30% { transform: rotate(-9deg) translateY(-10px) scale(1.06); }
+  60% { transform: rotate(5deg) translateY(-4px); }
+}
+@keyframes kuri-foam {
+  0% { opacity: 1; transform: translate(0, 0) scale(.6); }
+  100% { opacity: 0; transform: translate(-6px, -46px) scale(1.2); }
+}
+
 @media (min-width: 700px) {
+  .kuri { --w: 150px; --peek-n: 0; right: 22px; }
+  .kuri-bubble { font-size: 13.5px; right: calc(var(--w) * .55); bottom: calc(var(--w) * .78); }
+  .wrap { padding-bottom: 40px; }
   #map { height: 420px; }
   .stats { grid-template-columns: repeat(4, 1fr); }
 }

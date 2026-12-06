@@ -273,6 +273,7 @@
       last = d;
       $('tailTag').textContent = d.tail;
       hero(d);
+      kuri(d);
       routeCard(d);
       stats(d);
       schedule(d);
@@ -314,6 +315,51 @@
     m.classList.remove('wiggle'); void m.offsetWidth; m.classList.add('wiggle');
     toast(cheers[Math.floor(Math.random() * cheers.length)]);
   };
+
+  // ------------------------------------------------------------ Kuri buddy
+  // He reacts to what the jet is doing, and says "kanpai!" when tapped.
+  const kuriEl = $('kuri');
+  const kuriLines = {
+    up: ['Up, up and away! Kanpai! 🍻', 'Look at it climb~ cheers!', 'Wheee, there it goes ✈️🍺'],
+    cruise: ['It’s flying! A toast to the little jet 🍻', 'Cruising… so I’m cruising too 🍺', 'Fly safe! I’ll hold your drink ✈️'],
+    down: ['Almost there… beer’s ready 🍺', 'Welcome back soon, little jet!', 'Landing time! One more round~'],
+    nap: ['It’s napping, so I’m having a little drink 💤🍺', 'Shh… the jet is sleeping', 'Rest well, little jet. Cheers~'],
+    lost: ['Where did it go? I’ll wait right here 🍺', 'Probably over the ocean… kanpai anyway!', 'It’ll be back. More beer meanwhile~'],
+    soon: ['Getting ready for take-off! 🍻', 'Ooh, an adventure is coming~'],
+  };
+  const kuriTap = ['Kanpai, Izzy!! 🍻', 'Cheers! 💕', 'Hehe… one more? 🍺', 'You’re the best co-pilot ✈️', 'Glug glug~', 'Foam mustache! 🫧'];
+  let kuriMood = null, kuriLineT;
+  const pick = (a) => a[Math.floor(Math.random() * a.length)];
+
+  function kuriSay(text, ms = 5000) {
+    const b = $('kuriBubble');
+    b.textContent = text;
+    b.classList.add('show');
+    clearTimeout(kuriLineT);
+    kuriLineT = setTimeout(() => b.classList.remove('show'), ms);
+  }
+
+  function kuri(d) {
+    let mood = 'lost';
+    const vr = d.live?.vertRateFpm || 0;
+    if (d.phase === 'air' && d.live) mood = vr > 600 ? 'up' : vr < -600 ? 'down' : 'cruise';
+    else if (d.phase === 'air-maybe') mood = 'cruise';
+    else if (d.phase === 'ground' || d.groundAirport || d.lastSeen?.onGround) mood = 'nap';
+    else if (d.legs?.next) mood = 'soon';
+    kuriEl.classList.toggle('sleepy', mood === 'nap');
+    kuriEl.classList.toggle('party', ['up', 'cruise', 'down'].includes(mood));
+    // Only speak when the mood changes (and on first load), so he isn't chatty every 30 s.
+    if (mood !== kuriMood) {
+      kuriMood = mood;
+      setTimeout(() => kuriSay(pick(kuriLines[mood])), 1200);
+    }
+  }
+
+  $('kuriBtn').onclick = () => {
+    kuriEl.classList.remove('cheers'); void kuriEl.offsetWidth; kuriEl.classList.add('cheers');
+    kuriSay(Math.random() < 0.5 && kuriMood ? pick(kuriLines[kuriMood]) : pick(kuriTap), 3500);
+  };
+  kuriEl.addEventListener('animationend', (e) => { if (e.animationName === 'kuri-cheers') kuriEl.classList.remove('cheers'); });
 
   $('clover').onclick = () => {
     toast('You found the lucky clover! 🍀 There’s one hidden on the real jet too.');
